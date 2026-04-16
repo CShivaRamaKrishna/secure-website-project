@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <h2>Dashboard</h2>
+    <p class="subtitle">Welcome back, <strong>{{ current_user.username }}</strong>! Here's a summary of your account.</p>
+
+    <div class="dashboard-grid">
+        <!-- Account Summary Card -->
+        <div class="card">
+            <h3><span class="icon">👤</span> Account Summary</h3>
+            <ul>
+                <li><strong>Username:</strong> {{ current_user.username }}</li>
+                <li><strong>Member Since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') }}</li>
+                <li><strong>Last Login:</strong> 
+                    {% if current_user.last_login %}
+                        {{ current_user.last_login.strftime('%B %d, %Y at %I:%M %p UTC') }}
+                    {% else %}
+                        This is your first login!
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
+
+        <!-- Security Status Card -->
+        <div class="card">
+            <h3><span class="icon">🔐</span> Security Status</h3>
+            <ul>
+                <li class="status-ok"><strong>Two-Factor Auth (2FA):</strong> Active</li>
+                {% if session.get('pin_verified') %}
+                    <li class="status-ok"><strong>PIN Verification:</strong> Verified for this session</li>
+                {% else %}
+                    <li class="status-warn"><strong>PIN Verification:</strong> Required for sensitive data</li>
+                {% endif %}
+            </ul>
+            <a href="{{ url_for('sensitive_area') }}" class="button">Access Sensitive Data</a>
+        </div>
+    </div>
+
+    <!-- Recent Activity Log -->
+    <div class="card activity-log">
+        <h3><span class="icon">📜</span> Recent Account Activity</h3>
+        {% if logs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Timestamp (UTC)</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr class="{% if 'Failed' in log.activity_type %}activity-failed{% endif %}">
+                            <td>{{ log.activity_type }}</td>
+                            <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>{{ log.ip_address }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No recent activity to display.</p>
+        {% endif %}
+        <p class="small-text">This log shows the last 5 security-related events on your account. If you see any suspicious activity, please change your password immediately.</p>
+    </div>
+{% endblock %}

@@ -1,0 +1,8 @@
+ # Python
+venv/
+__pycache__/
+*.pyc
+
+# Database
+app.db
+secret.key

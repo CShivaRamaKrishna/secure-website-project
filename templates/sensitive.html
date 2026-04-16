@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Sensitive Data{% endblock %}
+
+{% block content %}
+    <h2>Highly Sensitive Information</h2>
+    <div class="sensitive-content">
+        <p><strong>PIN Verification Successful.</strong> This is your secure vault.</p>
+        <p>Information is encrypted and can only be modified here. Click the edit icon (<span class="icon-char">✎</span>) to change a value.</p>
+    </div>
+
+    <div class="form-container sensitive-form">
+        <h3>Your Bank Details</h3>
+        
+        <!-- Bank Account Number -->
+        <div class="sensitive-field" id="field-account-number">
+            <label>Bank Account Number</label>
+            <div class="data-view">
+                <span class="data-text">{{ data.account_number if data.account_number else 'Not Set' }}</span>
+                <button class="icon-button edit-btn" onclick="toggleEdit('account-number')">✎</button>
+            </div>
+            <form method="POST" class="data-edit" style="display: none;">
+                <input type="hidden" name="field" value="account_number">
+                <input type="text" name="value" value="{{ data.account_number }}">
+                <button type="submit" class="icon-button save-btn">💾</button>
+            </form>
+        </div>
+
+        <!-- IFSC Code -->
+        <div class="sensitive-field" id="field-ifsc-code">
+            <label>IFSC Code</label>
+            <div class="data-view">
+                <span class="data-text">{{ data.ifsc_code if data.ifsc_code else 'Not Set' }}</span>
+                <button class="icon-button edit-btn" onclick="toggleEdit('ifsc-code')">✎</button>
+            </div>
+            <form method="POST" class="data-edit" style="display: none;">
+                <input type="hidden" name="field" value="ifsc_code">
+                <input type="text" name="value" value="{{ data.ifsc_code }}">
+                <button type="submit" class="icon-button save-btn">💾</button>
+            </form>
+        </div>
+
+        <!-- ATM PIN -->
+        <div class="sensitive-field" id="field-atm-pin">
+            <label>ATM PIN</label>
+            <div class="data-view">
+                <span class="data-text">{{ '****' if data.atm_pin else 'Not Set' }}</span>
+                <button class="icon-button edit-btn" onclick="toggleEdit('atm-pin')">✎</button>
+            </div>
+            <form method="POST" class="data-edit" style="display: none;">
+                <input type="hidden" name="field" value="atm_pin">
+                <input type="password" name="value" placeholder="Enter new PIN">
+                <button type="submit" class="icon-button save-btn">💾</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleEdit(fieldName) {
+            const fieldContainer = document.getElementById(`field-${fieldName}`);
+            const viewMode = fieldContainer.querySelector('.data-view');
+            const editMode = fieldContainer.querySelector('.data-edit');
+
+            // Toggle visibility
+            viewMode.style.display = viewMode.style.display === 'none' ? 'flex' : 'none';
+            editMode.style.display = editMode.style.display === 'none' ? 'flex' : 'none';
+
+            // Focus on the input field when switching to edit mode
+            if (editMode.style.display === 'flex') {
+                editMode.querySelector('input[name="value"]').focus();
+            }
+        }
+    </script>
+{% endblock %}
